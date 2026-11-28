@@ -12,12 +12,15 @@ import (
 )
 
 // clientForEndpoint builds a client for a named endpoint, resolving its key.
-func clientForEndpoint(s *registry.Store, name string) (provider.Client, error) {
+func clientForEndpoint(ctx context.Context, s *registry.Store, name string) (provider.Client, error) {
 	ep, err := mustEndpoint(s, name)
 	if err != nil {
 		return nil, err
 	}
-	key, _ := registry.EndpointKey(s, name)
+	key, _, err := registry.EndpointKey(ctx, s, name)
+	if err != nil {
+		return nil, err
+	}
 	return provider.New(ep, key)
 }
 
@@ -35,7 +38,7 @@ func newModelsCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			client, err := clientForEndpoint(s, args[0])
+			client, err := clientForEndpoint(cmd.Context(), s, args[0])
 			if err != nil {
 				return err
 			}
@@ -71,7 +74,7 @@ func newSyncCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			client, err := clientForEndpoint(s, epName)
+			client, err := clientForEndpoint(cmd.Context(), s, epName)
 			if err != nil {
 				return err
 			}
@@ -210,7 +213,11 @@ func checkEndpoint(ctx context.Context, s *registry.Store, ref *registry.Ref) (r
 	ok  bool
 	msg string
 }) {
-	key, _ := ref.Key(s)
+	key, _, err := ref.Key(ctx, s)
+	if err != nil {
+		r.msg = err.Error()
+		return r
+	}
 	client, err := provider.New(ref.Endpoint, key)
 	if err != nil {
 		r.msg = err.Error()
@@ -273,7 +280,10 @@ func newAskCmd() *cobra.Command {
 			}
 			warnAmbiguousTag(addr, ref.TagMatches)
 
-			key, _ := ref.Key(s)
+			key, _, err := ref.Key(cmd.Context(), s)
+			if err != nil {
+				return err
+			}
 			client, err := provider.New(ref.Endpoint, key)
 			if err != nil {
 				return err

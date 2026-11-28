@@ -6,7 +6,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/mikiobraun/mf/registry"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 )
@@ -44,15 +43,4 @@ func confirm(cmd *cobra.Command, question string) (bool, error) {
 	}
 	answer := strings.ToLower(strings.TrimSpace(line))
 	return answer == "y" || answer == "yes", nil
-}
-
-// endpointKeyState reports where an endpoint's key comes from, for display.
-func endpointKeyState(s *registry.Store, endpoint string) (source string, ok bool) {
-	if v := os.Getenv(registry.KeyEnvVar(endpoint)); v != "" {
-		return registry.KeyEnvVar(endpoint), true
-	}
-	if _, found := registry.EndpointKey(s, endpoint); found {
-		return "models.secrets", true
-	}
-	return "", false
 }

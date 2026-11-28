@@ -83,6 +83,27 @@ key      = 'sk-just-for-smart'
 scopes applies to a given request is covered under
 [Key resolution](#key-resolution).
 
+Instead of `key`, a secret can hold a `command` that prints the key, so the key
+itself lives in a password manager or comes from a login helper:
+
+```toml
+[[secret]]
+endpoint = 'openai'
+command  = ['pass', 'show', 'llm/openai']
+```
+
+`command` is an argv and runs without a shell; wrap it in `sh -c` for pipes or
+variables. It runs every time mf needs the key, and mf caches nothing, so a
+helper that hands out short-lived tokens is asked each time and does its own
+caching. Its stdin and stderr stay on the terminal, so it can prompt for a
+passphrase or open a browser to log in. The first line it prints on stdout,
+trimmed, is the key. A non-zero exit or an empty first line is an error. A
+secret sets `key` or `command`, never both; mf refuses to open a file that sets
+both or neither.
+
+Commands that only report whether a key is configured (`mf endpoint list`,
+`has_key` in `mf get --json`) never run it.
+
 ### Hand-editing
 
 Writes are atomic — `mf` writes a temp file in the same directory and renames it
@@ -118,6 +139,9 @@ Three forms, tried in this order:
 | `mf tag add <name> <tag>...` | add tags to an entry, keeping the ones it has |
 | `mf tag remove <name> <tag>...` | remove tags from an entry; a tag it doesn't have is noted, not an error |
 | `mf tag swap <name> <tag>` | move a tag to an entry from the one entry that has it; a tag nobody has is added with a warning, a tag on several entries is refused |
+| `mf key set <target> [<key>]` | store a key for an endpoint, or for one model alias; prompts if omitted |
+| `mf key command <target> -- <cmd>...` | store a [command that prints the key](#modelssecrets) instead; it is not run now |
+| `mf key remove <target>` | drop the stored key or command at that scope |
 | `mf models <endpoint>` | model IDs the endpoint reports |
 | `mf sync <endpoint> [--tags a,b]` | upsert every reported model into `models.toml` |
 | `mf check [<name>] [--all]` | endpoint reachable and key accepted; exits non-zero on failure |
@@ -195,8 +219,8 @@ Highest precedence first:
 
 1. `MF_KEY_<ENDPOINT>` — endpoint name uppercased, non-alphanumerics become `_`
    (`my-gateway` → `MF_KEY_MY_GATEWAY`)
-2. a model-scoped secret in `models.secrets`
-3. an endpoint-scoped secret in `models.secrets`
+2. a model-scoped secret in `models.secrets`, its `key` or its `command`
+3. an endpoint-scoped secret in `models.secrets`, its `key` or its `command`
 
 Only entries addressed by alias can pick up a model-scoped secret; an
 `endpoint/model` reference falls straight through to the endpoint key.
@@ -322,14 +346,86 @@ import "github.com/mikiobraun/mf/registry"
 dir, err := registry.DefaultDir()          // MF_CONFIG_DIR, XDG, ~/.config/mf
 s, err := registry.Open(dir)               // missing files yield an empty store
 ref, err := registry.Resolve(s, "fast")    // alias, endpoint/model, or @tag
-key, ok := ref.Key(s)                      // env override, then model, then endpoint
+key, ok, err := ref.Key(ctx, s)            // env override, then model, then endpoint
 
 // ref.Endpoint.URL is the API base, ref.ModelID the provider's model ID.
 ```
 
 `registry` is the only package outside `internal/`; everything else is mf's own
 business. It does no network I/O, so a client that only wants "which URL, which
-key, which model ID" pays for a TOML parser and nothing else.
+key, which model ID" pays for a TOML parser and nothing else. The one thing it
+runs is a secret's key `command`, and only when a key is fetched.
+
+### Resolving an address
+
+`Resolve(s, addr)` applies the [addressing rules](#addressing-models) and
+returns an error for an address that matches nothing. The `Ref` it returns
+carries:
+
+| Field | Meaning |
+|---|---|
+| `Name` | the alias, or `endpoint/model` when addressed directly |
+| `ModelID` | the provider's model ID, to send on the wire |
+| `Endpoint` | the endpoint: `Name`, `URL` (the API base), `API` (use `Dialect()` for the default) |
+| `Tags` | the entry's tags |
+| `Context`, `Output` | token limits; `0` means unset |
+| `Vision` | the model takes images, as this endpoint serves it |
+| `Entry` | a `[[model]]` entry backs the reference |
+| `TagMatches` | for `@tag`, the other entries that also matched |
+
+For a direct `endpoint/model` reference there is no entry, so `Tags`,
+`Context`, `Output` and `Vision` are zero and `Entry` is false.
+
+When `TagMatches` is non-empty, mf itself notes the other candidates on stderr.
+A client should do the same, so that `@coding` silently picking one of three
+entries doesn't surprise anyone.
+
+### Keys
+
+`ref.Key(ctx, s)` follows the [key precedence](#key-resolution). `ok` is false
+when no key is configured. That is not an error, since a local ollama needs no
+key, so the caller decides whether to refuse or send no auth. `err` is set when
+a key `command` fails; it names the command and the scope.
+
+A key `command` runs on every call. Call `Key` before each request, not once at
+startup, so a short-lived token from a login helper is never held past its
+expiry.
+
+`ref.KeySource(s)` says where the key would come from (`String()` gives the
+variable name, `models.secrets`, or the command line) without running anything.
+Use it to show whether a key is configured.
+
+For code that addresses an endpoint, not a model (listing what it serves, for
+example), `EndpointKey(ctx, s, name)` and `EndpointKeySource(s, name)` skip the
+model-scoped step.
+`KeyEnvVar(name)` returns the `MF_KEY_<ENDPOINT>` name, for passing a key to a
+child process without writing it anywhere.
+
+### Reading and changing entries
+
+`Store` exposes the loaded files as `s.Config` and `s.Secrets`, plus lookups:
+
+| Method | Does |
+|---|---|
+| `Model(name)`, `Endpoint(name)` | one entry by name, with an `ok` |
+| `ModelsWithTag(tag)` | every entry carrying the tag, in file order |
+| `PutModel(m)`, `PutEndpoint(e)` | insert, or replace by name |
+| `PutSecret(endpoint, model, key)` | store a key, replacing a key or command at that scope; empty `model` means endpoint-wide |
+| `PutSecretCommand(endpoint, model, argv)` | store a key command, replacing a key or command at that scope |
+| `RemoveSecret(endpoint, model)` | drop the secret at exactly that scope |
+| `RemoveModel(name)` | drop the entry and its model-scoped secrets |
+| `RemoveEndpoint(name)` | drop the endpoint, every model on it, and its secrets |
+| `Save()`, `SaveSecrets()` | write `models.toml` and `models.secrets` |
+
+Changes stay in memory until saved. The two saves are separate, so code that
+changes both files must call both. `Save` has the same [caveat as any mf
+write](#hand-editing): it re-marshals the config and drops comments and
+formatting.
+
+### Users
+
+aishell and [ofc](https://github.com/openfloorcontrol/ofc) resolve their models through
+`registry`. Both only read the registry.
 
 ## Status
 

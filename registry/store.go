@@ -74,10 +74,15 @@ type Config struct {
 }
 
 // Secret is one API key, scoped to an endpoint or to a single model on it.
+// It holds either the key itself or a command that prints it, never both;
+// Open rejects a file that sets both or neither.
 type Secret struct {
 	Endpoint string `toml:"endpoint"`
 	Model    string `toml:"model,omitempty"`
-	Key      string `toml:"key"`
+	Key      string `toml:"key,omitempty"`
+	// Command is an argv, run without a shell, whose first line of stdout
+	// is the key. See KeySource.Fetch.
+	Command []string `toml:"command,omitempty"`
 }
 
 // Secrets is the content of models.secrets.
@@ -124,6 +129,11 @@ func Open(dir string) (*Store, error) {
 	}
 	if err := readTOML(s.SecretsPath(), &s.Secrets); err != nil {
 		return nil, err
+	}
+	for i := range s.Secrets.Secrets {
+		if err := s.Secrets.Secrets[i].validate(); err != nil {
+			return nil, fmt.Errorf("%s: %w", s.SecretsPath(), err)
+		}
 	}
 	return s, nil
 }
@@ -304,18 +314,36 @@ func (s *Store) RemoveModel(name string) bool {
 	return true
 }
 
-// PutSecret inserts or replaces a secret at the given scope. An empty model
-// means the secret is endpoint-wide.
+// PutSecret stores a literal key at the given scope, replacing a key or a
+// command already there. An empty model means the secret is endpoint-wide.
 func (s *Store) PutSecret(endpoint, model, key string) {
+	s.putSecret(Secret{Endpoint: endpoint, Model: model, Key: key})
+}
+
+// PutSecretCommand stores a key command at the given scope, replacing a key
+// or a command already there. argv is run without a shell.
+func (s *Store) PutSecretCommand(endpoint, model string, argv []string) {
+	s.putSecret(Secret{Endpoint: endpoint, Model: model, Command: argv})
+}
+
+func (s *Store) putSecret(sec Secret) {
+	if existing := s.secret(sec.Endpoint, sec.Model); existing != nil {
+		*existing = sec
+		return
+	}
+	s.Secrets.Secrets = append(s.Secrets.Secrets, sec)
+}
+
+// RemoveSecret drops the secret at exactly this scope, reporting whether
+// there was one.
+func (s *Store) RemoveSecret(endpoint, model string) bool {
 	for i, sec := range s.Secrets.Secrets {
 		if sec.Endpoint == endpoint && sec.Model == model {
-			s.Secrets.Secrets[i].Key = key
-			return
+			s.Secrets.Secrets = append(s.Secrets.Secrets[:i], s.Secrets.Secrets[i+1:]...)
+			return true
 		}
 	}
-	s.Secrets.Secrets = append(s.Secrets.Secrets, Secret{
-		Endpoint: endpoint, Model: model, Key: key,
-	})
+	return false
 }
 
 // EndpointNames lists configured endpoint names, for error messages.

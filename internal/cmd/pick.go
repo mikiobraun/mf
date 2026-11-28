@@ -41,7 +41,7 @@ var isTerminal = func() bool { return term.IsTerminal(int(os.Stdin.Fd())) }
 
 // pickModelOnEndpoint asks the endpoint what it serves and prompts for one.
 func pickModelOnEndpoint(cmd *cobra.Command, s *registry.Store, endpoint string) (string, error) {
-	client, err := clientForEndpoint(s, endpoint)
+	client, err := clientForEndpoint(cmd.Context(), s, endpoint)
 	if err != nil {
 		return "", err
 	}

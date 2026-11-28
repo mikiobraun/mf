@@ -5,7 +5,6 @@ package registry
 
 import (
 	"fmt"
-	"os"
 	"strings"
 )
 
@@ -102,61 +101,4 @@ func fromEntry(s *Store, m Model) (*Ref, error) {
 		Vision:   m.Vision,
 		Entry:    true,
 	}, nil
-}
-
-// Key resolves the API key for the reference. Precedence, highest first:
-//
-//	MF_KEY_<ENDPOINT>   environment override, for CI and containers
-//	model-scoped secret in models.secrets
-//	endpoint-scoped secret in models.secrets
-//
-// It reports ok=false when no key is configured; callers decide whether that
-// is fatal (a local ollama needs no key).
-func (r *Ref) Key(s *Store) (key string, ok bool) {
-	if v := os.Getenv(KeyEnvVar(r.Endpoint.Name)); v != "" {
-		return v, true
-	}
-	if r.Entry {
-		for _, sec := range s.Secrets.Secrets {
-			if sec.Endpoint == r.Endpoint.Name && sec.Model == r.Name {
-				return sec.Key, true
-			}
-		}
-	}
-	for _, sec := range s.Secrets.Secrets {
-		if sec.Endpoint == r.Endpoint.Name && sec.Model == "" {
-			return sec.Key, true
-		}
-	}
-	return "", false
-}
-
-// EndpointKey resolves the key for a bare endpoint, used by commands that
-// address an endpoint rather than a model (models, sync).
-func EndpointKey(s *Store, endpoint string) (key string, ok bool) {
-	if v := os.Getenv(KeyEnvVar(endpoint)); v != "" {
-		return v, true
-	}
-	for _, sec := range s.Secrets.Secrets {
-		if sec.Endpoint == endpoint && sec.Model == "" {
-			return sec.Key, true
-		}
-	}
-	return "", false
-}
-
-// KeyEnvVar is the environment variable that overrides an endpoint's key.
-// Characters that cannot appear in a shell variable name become underscores.
-func KeyEnvVar(endpoint string) string {
-	var b strings.Builder
-	b.WriteString("MF_KEY_")
-	for _, r := range strings.ToUpper(endpoint) {
-		switch {
-		case r >= 'A' && r <= 'Z', r >= '0' && r <= '9':
-			b.WriteRune(r)
-		default:
-			b.WriteByte('_')
-		}
-	}
-	return b.String()
 }
