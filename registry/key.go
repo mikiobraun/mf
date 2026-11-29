@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"strings"
@@ -41,6 +42,14 @@ func (k KeySource) String() string {
 // line of its stdout, trimmed, is the key. Helpers that hand out short-lived
 // tokens do their own caching, which is why mf does not cache.
 func (k KeySource) Fetch(ctx context.Context) (string, error) {
+	return k.FetchWith(ctx, os.Stdin, os.Stderr)
+}
+
+// FetchWith is Fetch with the command's stdin and stderr given by the
+// caller, for programs that own the terminal (a full-screen UI, a REPL
+// reading stdin). A nil stdin gives the command an empty input; a nil
+// stderr discards what it writes there.
+func (k KeySource) FetchWith(ctx context.Context, stdin io.Reader, stderr io.Writer) (string, error) {
 	if k.EnvVar != "" {
 		return os.Getenv(k.EnvVar), nil
 	}
@@ -50,7 +59,7 @@ func (k KeySource) Fetch(ctx context.Context) (string, error) {
 	argv := k.Secret.Command
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	var out bytes.Buffer
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, &out, os.Stderr
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, &out, stderr
 	if err := cmd.Run(); err != nil {
 		return "", fmt.Errorf("key command %q for %s: %w", strings.Join(argv, " "), k.Secret.scope(), err)
 	}
