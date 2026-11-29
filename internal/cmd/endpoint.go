@@ -157,7 +157,7 @@ func newEndpointListCmd() *cobra.Command {
 			fmt.Fprintln(w, "NAME\tURL\tAPI\tMODELS\tKEY")
 			for _, e := range s.Config.Endpoints {
 				keyState := "-"
-				if _, ok := endpointKeyState(s, e.Name); ok {
+				if _, ok := registry.EndpointKeySource(s, e.Name); ok {
 					keyState = "set"
 				}
 				fmt.Fprintf(w, "%s\t%s\t%s\t%d\t%s\n", e.Name, e.URL, e.Dialect(), counts[e.Name], keyState)

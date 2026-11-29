@@ -40,6 +40,17 @@ Preconfigured OpenAI-compatible endpoints, so that `mf endpoint add openrouter`
 fills in the URL by itself: DigitalOcean, OpenRouter, and whichever others are
 worth shipping a default for.
 
+## Key command presets
+
+`mf key command <target> -- <argv...>` stores any command. Presets would be
+flags that write the expanded argv, so the file still shows exactly what runs:
+`--pass <path>` (`pass show <path>`), `--keychain <service>` (`security
+find-generic-password -s <service> -w`), maybe `--secret-tool`, `--gopass`,
+`--bw`, `--age`, `--systemd-cred`. Add the ones that turn out to be used.
+
+aishell fetches its key once at startup, so a short-lived token from a key
+command expires during a long session. It should call `ref.Key` per request.
+
 ## `mf import` / `mf export`
 
 What each of these should do is still open.

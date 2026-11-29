@@ -64,7 +64,10 @@ func newExecCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			key, hasKey := ref.Key(s)
+			key, hasKey, err := ref.Key(cmd.Context(), s)
+			if err != nil {
+				return err
+			}
 			env := execEnv(os.Environ(), prefix, ref.Endpoint.URL, ref.ModelID, key, hasKey)
 			return execve(path, argv, env)
 		},

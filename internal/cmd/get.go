@@ -72,7 +72,10 @@ func newGetCmd() *cobra.Command {
 			case "vision":
 				fmt.Fprintln(cmd.OutOrStdout(), strconv.FormatBool(ref.Vision))
 			case "key":
-				key, ok := ref.Key(s)
+				key, ok, err := ref.Key(cmd.Context(), s)
+				if err != nil {
+					return err
+				}
 				if !ok {
 					return fmt.Errorf("no key configured for %s (set one with `mf set %s key <value>` or $%s)",
 						addr, ref.Name, registry.KeyEnvVar(ref.Endpoint.Name))
@@ -114,7 +117,8 @@ func limitString(n int) string {
 }
 
 func newEntryJSON(s *registry.Store, ref *registry.Ref) entryJSON {
-	_, hasKey := ref.Key(s)
+	// has_key says a key is configured; it does not run a key command.
+	_, hasKey := ref.KeySource(s)
 	tags := ref.Tags
 	if tags == nil {
 		tags = []string{}

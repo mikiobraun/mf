@@ -89,6 +89,14 @@ addressed by alias can pick up a model-scoped secret — an `endpoint/model`
 reference falls through to the endpoint key. A missing key is not an error at
 resolve time, since a local ollama needs none; callers decide.
 
+**A secret is a key or a command, never both.** A `[[secret]]` in
+`models.secrets` sets `key` or `command` (an argv, run without a shell); `Open`
+rejects both or neither. `Ref.Key` and `EndpointKey` run the command on every
+call, with no caching in mf, so a helper handing out short-lived tokens is
+asked each time; the first stdout line is the key, and stdin and stderr stay
+connected so a helper can prompt. Display code (`endpoint list`,
+`get --json`'s `has_key`) uses `KeySource`, which never runs anything.
+
 **Argument conventions**, enforced by meta-tests in `internal/cmd/args_test.go`
 that walk the whole command tree:
 

@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -62,7 +63,7 @@ func newRunOpencodeCmd() *cobra.Command {
 				warnAmbiguousTag(small, smallRef.TagMatches)
 			}
 
-			cfg, keys, err := opencodeConfig(s, refs, smallRef)
+			cfg, keys, err := opencodeConfig(cmd.Context(), s, refs, smallRef)
 			if err != nil {
 				return err
 			}
@@ -90,7 +91,7 @@ func newRunOpencodeCmd() *cobra.Command {
 // provider per endpoint, holding only the named models, with model and
 // small_model set. The returned keys map environment variable names to the
 // keys the config references with {env:...}.
-func opencodeConfig(s *registry.Store, refs []*registry.Ref, small *registry.Ref) (map[string]any, map[string]string, error) {
+func opencodeConfig(ctx context.Context, s *registry.Store, refs []*registry.Ref, small *registry.Ref) (map[string]any, map[string]string, error) {
 	providers := map[string]map[string]any{}
 	keys := map[string]string{}
 	// keyOwner records which model fixed an endpoint's key, for the error
@@ -118,7 +119,11 @@ func opencodeConfig(s *registry.Store, refs []*registry.Ref, small *registry.Ref
 			providers[ep.Name] = p
 		}
 
-		if key, hasKey := ref.Key(s); hasKey {
+		key, hasKey, err := ref.Key(ctx, s)
+		if err != nil {
+			return nil, nil, err
+		}
+		if hasKey {
 			envName := registry.KeyEnvVar(ep.Name)
 			if prev, seen := keys[envName]; seen && prev != key {
 				return nil, nil, fmt.Errorf("%s and %s use different keys on endpoint %s; opencode has one key per provider",
