@@ -395,6 +395,12 @@ expiry.
 variable name, `models.secrets`, or the command line) without running anything.
 Use it to show whether a key is configured.
 
+`src.Fetch(ctx)` fetches the key from a source, running a key command with this
+process's stdin and stderr, so a login helper can prompt. A program that owns
+the terminal, such as a full-screen UI or a REPL reading stdin, calls
+`src.FetchWith(ctx, stdin, stderr)` with its own: a nil stdin gives the command
+an empty input, a nil stderr discards what it writes there.
+
 For code that addresses an endpoint, not a model (listing what it serves, for
 example), `EndpointKey(ctx, s, name)` and `EndpointKeySource(s, name)` skip the
 model-scoped step.

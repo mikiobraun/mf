@@ -1,6 +1,7 @@
 package registry
 
 import (
+	"bytes"
 	"context"
 	"os"
 	"path/filepath"
@@ -97,6 +98,31 @@ func TestKeyCommandRunsEveryFetch(t *testing.T) {
 	second, _ := mustKey(t, s, ref)
 	if first != "1" || second != "2" {
 		t.Errorf("got %q then %q, want 1 then 2", first, second)
+	}
+}
+
+func TestFetchWithUsesCallersStdio(t *testing.T) {
+	s := testStore(t)
+	s.PutSecretCommand("anthropic", "", []string{"sh", "-c", `read line; echo note >&2; echo "key-$line"`})
+	ref, _ := Resolve(s, "fast")
+	src, _ := ref.KeySource(s)
+	var stderr bytes.Buffer
+	key, err := src.FetchWith(context.Background(), strings.NewReader("from-stdin\n"), &stderr)
+	if err != nil || key != "key-from-stdin" {
+		t.Errorf("got %q, %v; want key-from-stdin", key, err)
+	}
+	if stderr.String() != "note\n" {
+		t.Errorf("stderr = %q, want the command's note", stderr.String())
+	}
+}
+
+func TestFetchWithNilStdio(t *testing.T) {
+	s := testStore(t)
+	s.PutSecretCommand("anthropic", "", []string{"sh", "-c", `cat; echo noise >&2; echo nil-key`})
+	ref, _ := Resolve(s, "fast")
+	src, _ := ref.KeySource(s)
+	if key, err := src.FetchWith(context.Background(), nil, nil); err != nil || key != "nil-key" {
+		t.Errorf("got %q, %v; want nil-key", key, err)
 	}
 }
 
