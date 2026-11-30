@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-    go build -o mf .                                  # build the CLI
+    go build -o mfc ./cmd/mfc                         # build the CLI
     go test ./...                                     # full suite
     go test ./registry -run TestRoundTrip -v          # one test
     go vet ./...
@@ -18,9 +18,13 @@ cannot run in CI, and one that wants a pty cannot either.
 To exercise the binary by hand without touching your real registry, point
 `MF_CONFIG_DIR` at a scratch directory:
 
-    MF_CONFIG_DIR=/tmp/mf-scratch ./mf endpoint add local http://localhost:11434/v1
+    MF_CONFIG_DIR=/tmp/mf-scratch ./mfc endpoint add local http://localhost:11434/v1
 
 ## Architecture
+
+The project is called mf, and so are the module, `~/.config/mf` and the `MF_*`
+variables. The command is `mfc`, because `mf` is Metafont's binary. `cmd/mfc`
+holds only `main`.
 
 Three packages, layered, with dependencies pointing one way only:
 
@@ -63,7 +67,7 @@ picker. Its package `init()` calls `lipgloss.HasDarkBackground()`, which sends
 `OSC 11` and then `CSI 6n` to the terminal and waits. A terminal that answers
 either one costs nothing measurable, and `TERM` starting with `screen`, `tmux`
 or `dumb` skips the query outright, but a terminal answering neither costs
-`termenv.OSCTimeout`, five seconds, on `mf list` as much as on `mf add`.
+`termenv.OSCTimeout`, five seconds, on `mfc list` as much as on `mfc add`.
 Measured at 0.00s against an answering pty and 5.01s against a silent one.
 
 ## Invariants
@@ -109,14 +113,14 @@ that walk the whole command tree:
 - `argHelp` produces the count-mismatch error, which names each argument and
   shows a worked command line rather than printing counts.
 - An omitted optional positional is the trigger for interactive input, not a
-  flag. `mf add <name> <endpoint>` and `mf set <name> model` open the picker
+  flag. `mfc add <name> <endpoint>` and `mfc set <name> model` open the picker
   rather than taking an `--interactive`.
 
 ## Output conventions
 
 Machine-readable output goes to `cmd.OutOrStdout()`; notes, warnings, and
 "nothing configured" hints go to `cmd.ErrOrStderr()`, so piping stdout stays
-clean. Errors returned from `RunE` are printed once by `main` with an `mf: `
+clean. Errors returned from `RunE` are printed once by `main` with an `mfc: `
 prefix; return `errSilent` when a command has already printed its own failure
 lines and only needs the non-zero exit (`check` does this).
 

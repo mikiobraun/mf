@@ -41,11 +41,11 @@ func rootName(c *cobra.Command) string {
 	if r := c.Root(); r != nil {
 		return r.Name()
 	}
-	return "mf"
+	return "mfc"
 }
 
 // path is the command's invocation without the binary name, so the message
-// reads "get takes ..." rather than repeating the "mf:" prefix main adds.
+// reads "get takes ..." rather than repeating the "mfc:" prefix main adds.
 func path(c *cobra.Command) string {
 	return strings.TrimPrefix(c.CommandPath(), rootName(c)+" ")
 }

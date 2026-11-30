@@ -77,7 +77,7 @@ func newKeySetCmd() *cobra.Command {
 				return err
 			}
 			if key == "" {
-				return fmt.Errorf("no key given; use `mf key remove %s` to drop the stored one", args[0])
+				return fmt.Errorf("no key given; use `mfc key remove %s` to drop the stored one", args[0])
 			}
 			s.PutSecret(endpoint, model, key)
 			if err := s.SaveSecrets(); err != nil {

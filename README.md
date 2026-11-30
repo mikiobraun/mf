@@ -1,27 +1,28 @@
-# mf — Model File CLI
+# mf — Model File
 
-`mf` manages a local, file-based registry of LLM model configurations, so tools
-can read a single source of truth instead of each keeping their own config.
+mf manages a local, file-based registry of LLM model configurations, so tools
+can read a single source of truth instead of each keeping their own config. The
+command is `mfc`.
 
     ~/.config/mf/models.toml      model definitions  (shareable)
     ~/.config/mf/models.secrets   API keys           (mode 0600, never shared)
 
 ## Install
 
-    go install github.com/mikiobraun/mf@latest
+    go install github.com/mikiobraun/mf/cmd/mfc@latest
 
 ## Quick start
 
-    mf endpoint add bifrost https://gw.example.com/v1   # prompts for the key
+    mfc endpoint add bifrost https://gw.example.com/v1   # prompts for the key
                                                               # note: url includes /v1
-    mf models bifrost                                         # what's available
-    mf add fast bifrost gemini/gemini-2.5-flash --tags coding,cheap
-    mf check
-    mf ask fast "say hello"
+    mfc models bifrost                                         # what's available
+    mfc add fast bifrost gemini/gemini-2.5-flash --tags coding,cheap
+    mfc check
+    mfc ask fast "say hello"
 
 ## The files
 
-Both files are TOML arrays of tables, and both are safe to hand-edit. `mf`
+Both files are TOML arrays of tables, and both are safe to hand-edit. `mfc`
 reads them on every command and rewrites them whenever a command changes
 something.
 
@@ -101,12 +102,12 @@ trimmed, is the key. A non-zero exit or an empty first line is an error. A
 secret sets `key` or `command`, never both; mf refuses to open a file that sets
 both or neither.
 
-Commands that only report whether a key is configured (`mf endpoint list`,
-`has_key` in `mf get --json`) never run it.
+Commands that only report whether a key is configured (`mfc endpoint list`,
+`has_key` in `mfc get --json`) never run it.
 
 ### Hand-editing
 
-Writes are atomic — `mf` writes a temp file in the same directory and renames it
+Writes are atomic — `mfc` writes a temp file in the same directory and renames it
 over the target, so an interrupted command cannot truncate a good config.
 
 Rewrites are **not** lossless. The file is re-marshalled from memory, so
@@ -127,32 +128,32 @@ Three forms, tried in this order:
 
 | Command | Purpose |
 |---|---|
-| `mf list [--tags a,b] [--json]` | list configured models (`--tags` requires *all* listed tags) |
-| `mf endpoint add <name> <url> [--key K]` | add an endpoint; prompts for the key |
-| `mf endpoint remove <name> [-f]` | remove an endpoint, its models, and its secrets |
-| `mf endpoint list` | list endpoints, model counts, and whether a key is set |
-| `mf add <name> <endpoint> [<model>] [--tags a,b] [--key K]` | add a model entry; omit the ID to [pick one](#picking-a-model-id) |
-| `mf remove <name>` | remove a model entry, leaving the endpoint |
-| `mf get <name> <field>` | print `endpoint`, `url`, `api`, `key`, `model`, `tags`, `context`, `output`, or `vision` |
-| `mf get <name> --json` | print the whole entry as [JSON](#json-output), without the key |
-| `mf set <name> <field> [<value>]` | update `endpoint`, `model`, `tags`, `key`, `context`, `output` (`0` removes a limit), or `vision` (`true`/`false`) |
-| `mf tag add <name> <tag>...` | add tags to an entry, keeping the ones it has |
-| `mf tag remove <name> <tag>...` | remove tags from an entry; a tag it doesn't have is noted, not an error |
-| `mf tag swap <name> <tag>` | move a tag to an entry from the one entry that has it; a tag nobody has is added with a warning, a tag on several entries is refused |
-| `mf key set <target> [<key>]` | store a key for an endpoint, or for one model alias; prompts if omitted |
-| `mf key command <target> -- <cmd>...` | store a [command that prints the key](#modelssecrets) instead; it is not run now |
-| `mf key remove <target>` | drop the stored key or command at that scope |
-| `mf models <endpoint>` | model IDs the endpoint reports |
-| `mf sync <endpoint> [--tags a,b]` | upsert every reported model into `models.toml` |
-| `mf check [<name>] [--all]` | endpoint reachable and key accepted; exits non-zero on failure |
-| `mf ask <name> <message>` | one-shot message, for smoke-testing |
-| `mf exec <name> [--prefix P] -- <cmd>...` | run a command with the model's [settings in its environment](#mf-exec) |
-| `mf run opencode <model> [<more>...] [--small <name>] [-- <args>]` | run [opencode](#mf-run-opencode) with the named models |
+| `mfc list [--tags a,b] [--json]` | list configured models (`--tags` requires *all* listed tags) |
+| `mfc endpoint add <name> <url> [--key K]` | add an endpoint; prompts for the key |
+| `mfc endpoint remove <name> [-f]` | remove an endpoint, its models, and its secrets |
+| `mfc endpoint list` | list endpoints, model counts, and whether a key is set |
+| `mfc add <name> <endpoint> [<model>] [--tags a,b] [--key K]` | add a model entry; omit the ID to [pick one](#picking-a-model-id) |
+| `mfc remove <name>` | remove a model entry, leaving the endpoint |
+| `mfc get <name> <field>` | print `endpoint`, `url`, `api`, `key`, `model`, `tags`, `context`, `output`, or `vision` |
+| `mfc get <name> --json` | print the whole entry as [JSON](#json-output), without the key |
+| `mfc set <name> <field> [<value>]` | update `endpoint`, `model`, `tags`, `key`, `context`, `output` (`0` removes a limit), or `vision` (`true`/`false`) |
+| `mfc tag add <name> <tag>...` | add tags to an entry, keeping the ones it has |
+| `mfc tag remove <name> <tag>...` | remove tags from an entry; a tag it doesn't have is noted, not an error |
+| `mfc tag swap <name> <tag>` | move a tag to an entry from the one entry that has it; a tag nobody has is added with a warning, a tag on several entries is refused |
+| `mfc key set <target> [<key>]` | store a key for an endpoint, or for one model alias; prompts if omitted |
+| `mfc key command <target> -- <cmd>...` | store a [command that prints the key](#modelssecrets) instead; it is not run now |
+| `mfc key remove <target>` | drop the stored key or command at that scope |
+| `mfc models <endpoint>` | model IDs the endpoint reports |
+| `mfc sync <endpoint> [--tags a,b]` | upsert every reported model into `models.toml` |
+| `mfc check [<name>] [--all]` | endpoint reachable and key accepted; exits non-zero on failure |
+| `mfc ask <name> <message>` | one-shot message, for smoke-testing |
+| `mfc exec <name> [--prefix P] -- <cmd>...` | run a command with the model's [settings in its environment](#mfc-exec) |
+| `mfc run opencode <model> [<more>...] [--small <name>] [-- <args>]` | run [opencode](#mfc-run-opencode) with the named models |
 
 ### Picking a model ID
 
-Leave the model ID out and `mf` asks the endpoint what it serves, then opens a
-picker. This works on `mf add <name> <endpoint>` and on `mf set <name> model`.
+Leave the model ID out and `mfc` asks the endpoint what it serves, then opens a
+picker. This works on `mfc add <name> <endpoint>` and on `mfc set <name> model`.
 
 The list filters as you type, matching case-insensitively anywhere in the ID.
 `↑` and `↓` move the `>` cursor and scroll the window, enter takes whatever the
@@ -160,7 +161,7 @@ cursor is on, and backspace deletes the last character of the filter. The
 window holds between five and ten entries, following the terminal height.
 
 ```
-$ mf add fast bifrost
+$ mfc add fast bifrost
 43 models on bifrost
 ↑↓ move · enter selects · esc cancels · type to filter
 
@@ -188,15 +189,15 @@ After typing `gem` and pressing `↓` once:
 > gem
 ```
 
-Escape and ctrl-C leave without picking. Both print `mf: no model selected`
+Escape and ctrl-C leave without picking. Both print `mfc: no model selected`
 and exit non-zero, and nothing is written.
 
 The picker draws on stderr, so a piped stdout stays clean. It needs a terminal
 and says so rather than half-drawing into a pipe:
 
 ```
-$ mf add fast bifrost < /dev/null
-mf: picking a model needs a terminal; pass the model ID as an argument instead
+$ mfc add fast bifrost < /dev/null
+mfc: picking a model needs a terminal; pass the model ID as an argument instead
 ```
 
 ### What `url` means
@@ -225,16 +226,16 @@ Highest precedence first:
 Only entries addressed by alias can pick up a model-scoped secret; an
 `endpoint/model` reference falls straight through to the endpoint key.
 
-### `mf sync`
+### `mfc sync`
 
 Entries are named after the provider's model ID. Sync is idempotent: it adds
 what is missing, merges `--tags` into entries it already owns, and **never
 rewrites an entry whose name is an alias for something else** — those are
 reported as skipped on stderr. Models that disappear upstream are not deleted.
 
-### `mf exec`
+### `mfc exec`
 
-`mf exec fast -- ofc run` replaces mf with `ofc run`, with three variables set:
+`mfc exec fast -- ofc run` replaces the mfc process with `ofc run`, with three variables set:
 
 | Variable | Value |
 |---|---|
@@ -248,10 +249,10 @@ cannot reach the wrong endpoint. `--prefix SMOKE_` replaces `OPENAI_`, and
 sets `SMOKE_BASE_URL`, `SMOKE_MODEL`, and `SMOKE_API_KEY`. Only endpoints with
 the `openai` api are accepted.
 
-### `mf run opencode`
+### `mfc run opencode`
 
 ```
-mf run opencode groq/qwen38 local/qwen35 --small local/qwen35 -- run "say hello"
+mfc run opencode groq/qwen38 local/qwen35 --small local/qwen35 -- run "say hello"
 ```
 
 Runs opencode with only the named models, and nothing is written to disk.
@@ -272,7 +273,7 @@ provider.
 
 ### JSON output
 
-`mf list --json` prints an array, and `mf get <name> --json` prints one object:
+`mfc list --json` prints an array, and `mfc get <name> --json` prints one object:
 
 ```json
 {
@@ -289,7 +290,7 @@ provider.
 }
 ```
 
-The key is never included. Use `mf get <name> key` or `mf exec` for it.
+The key is never included. Use `mfc get <name> key` or `mfc exec` for it.
 `context` and `output` are left out when unset, `vision` when false.
 
 ## Argument conventions
@@ -298,22 +299,22 @@ A value that is always required is a positional argument. Flags are reserved
 for values you can omit:
 
 ```
-mf endpoint add <name> <url> [--key K]
-mf add <name> <endpoint> [<model>] [--tags a,b] [--key K]
+mfc endpoint add <name> <url> [--key K]
+mfc add <name> <endpoint> [<model>] [--tags a,b] [--key K]
 ```
 
 `<model>` is bracketed because omitting it is a real alternative rather than a
-mistake: `mf` then [asks the endpoint](#picking-a-model-id) and prompts.
+mistake: `mfc` then [asks the endpoint](#picking-a-model-id) and prompts.
 
 Supplying the wrong number of arguments prints what each one is, plus an
 example, rather than a count:
 
 ```
-$ mf ask fast
-mf: ask takes 2 arguments, you gave 1 argument
+$ mfc ask fast
+mfc: ask takes 2 arguments, you gave 1 argument
 
 usage:
-  mf ask <name> <message>
+  mfc ask <name> <message>
 
   <name>     model to address: an alias (fast), an endpoint/model reference
              (bifrost/gemini/gemini-2.5-flash), or a @tag (@coding)
@@ -321,7 +322,7 @@ usage:
              (quote it if it contains spaces)
 
 example:
-  mf ask fast "say hello"
+  mfc ask fast "say hello"
 ```
 
 ## Environment
@@ -442,7 +443,7 @@ The network commands (`models`, `sync`, `check`, `ask`) speak to
 ## Development
 
     go test ./...
-    go build -o mf .
+    go build -o mfc ./cmd/mfc
 
 Tests are hermetic: the store and resolver run against temp dirs, and the
 provider runs against `httptest` servers. Nothing in the suite needs a network

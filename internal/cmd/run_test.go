@@ -125,7 +125,7 @@ func TestRunOpencodeRejectsAOneSidedLimit(t *testing.T) {
 	withFakeOpencode(t)
 	captureExec(t)
 	_, err := runIn(t, "--config", dir, "run", "opencode", "fast")
-	if err == nil || !strings.Contains(err.Error(), "mf set fast context") {
+	if err == nil || !strings.Contains(err.Error(), "mfc set fast context") {
 		t.Errorf("got %v", err)
 	}
 }

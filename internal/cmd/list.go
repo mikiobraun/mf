@@ -54,7 +54,7 @@ func newListCmd() *cobra.Command {
 				if len(want) > 0 {
 					fmt.Fprintf(cmd.ErrOrStderr(), "no models tagged %s\n", strings.Join(want, ", "))
 				} else {
-					fmt.Fprintln(cmd.ErrOrStderr(), "no models configured; add one with `mf endpoint add` then `mf add`")
+					fmt.Fprintln(cmd.ErrOrStderr(), "no models configured; add one with `mfc endpoint add` then `mfc add`")
 				}
 			}
 			return nil

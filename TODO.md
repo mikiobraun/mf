@@ -2,9 +2,9 @@
 
 Where `mf` might go next. These are notes, not designs.
 
-## More `mf run` clients, and `mf configure`
+## More `mfc run` clients, and `mfc configure`
 
-`mf run opencode` exists. Each client is a subcommand with the same shape:
+`mfc run opencode` exists. Each client is a subcommand with the same shape:
 the main model is a positional, further models to offer are more positionals,
 and the client's own optional roles are flags (`--small` for opencode; aider
 would have `--weak` and `--editor`). Only the named models are configured,
@@ -14,7 +14,7 @@ Next clients: aider, Claude Code, pi. Each is Go code for now. A template or
 data format for client configs should be extracted once a few exist and the
 common shape is visible, not designed up front.
 
-`mf configure <client> <models...>` writes the same config to a file instead
+`mfc configure <client> <models...>` writes the same config to a file instead
 of passing it at launch. Open questions:
 
 - keys: a written file cannot rely on mf setting the environment, so either
@@ -32,17 +32,17 @@ Two separate pieces of work.
 New wire formats: `anthropic`, Google Cloud, AWS Bedrock.
 
 An endpoint picks its format with the `api` key in `models.toml`, set by
-`mf endpoint add --api`. Only `openai` has a client, so the key is undocumented
+`mfc endpoint add --api`. Only `openai` has a client, so the key is undocumented
 until a second format works. `anthropic` is the one value that parses today,
 and `provider.New` returns a clear error for it.
 
-Preconfigured OpenAI-compatible endpoints, so that `mf endpoint add openrouter`
+Preconfigured OpenAI-compatible endpoints, so that `mfc endpoint add openrouter`
 fills in the URL by itself: DigitalOcean, OpenRouter, and whichever others are
 worth shipping a default for.
 
 ## Key command presets
 
-`mf key command <target> -- <argv...>` stores any command. Presets would be
+`mfc key command <target> -- <argv...>` stores any command. Presets would be
 flags that write the expanded argv, so the file still shows exactly what runs:
 `--pass <path>` (`pass show <path>`), `--keychain <service>` (`security
 find-generic-password -s <service> -w`), maybe `--secret-tool`, `--gopass`,
@@ -51,6 +51,6 @@ find-generic-password -s <service> -w`), maybe `--secret-tool`, `--gopass`,
 aishell fetches its key once at startup, so a short-lived token from a key
 command expires during a long session. It should call `ref.Key` per request.
 
-## `mf import` / `mf export`
+## `mfc import` / `mfc export`
 
 What each of these should do is still open.

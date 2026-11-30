@@ -1,4 +1,4 @@
-// Command mf manages a local registry of LLM model configurations.
+// Command mfc manages a local registry of LLM model configurations.
 package main
 
 import (
@@ -16,7 +16,7 @@ func main() {
 
 	if err := cmd.NewRootCmd().ExecuteContext(ctx); err != nil {
 		if msg := err.Error(); msg != "" {
-			fmt.Fprintln(os.Stderr, "mf: "+msg)
+			fmt.Fprintln(os.Stderr, "mfc: "+msg)
 		}
 		os.Exit(1)
 	}

@@ -34,12 +34,12 @@ func TestArgErrorNamesEachArgument(t *testing.T) {
 	for _, want := range []string{
 		"ask takes 2 arguments, you gave 1 argument",
 		"usage:",
-		"mf ask <name> <message>",
+		"mfc ask <name> <message>",
 		"<name>",
 		"<message>",
 		"the message to send, as a single argument",
 		"example:",
-		`mf ask fast "say hello"`,
+		`mfc ask fast "say hello"`,
 	} {
 		if !strings.Contains(msg, want) {
 			t.Errorf("message missing %q:\n%s", want, msg)
@@ -91,7 +91,7 @@ func TestAlwaysRequiredValuesArePositional(t *testing.T) {
 	if !strings.Contains(msg, "add takes 2 or 3 arguments, you gave 1 argument") {
 		t.Errorf("got %q", msg)
 	}
-	for _, want := range []string{"<endpoint>", "<model>", "mf add <name> <endpoint> [<model>]"} {
+	for _, want := range []string{"<endpoint>", "<model>", "mfc add <name> <endpoint> [<model>]"} {
 		if !strings.Contains(msg, want) {
 			t.Errorf("message missing %q:\n%s", want, msg)
 		}
@@ -212,7 +212,7 @@ func TestNoStringMentionsAFlagThatDoesNotExist(t *testing.T) {
 	collect(NewRootCmd())
 
 	// A flag defined on one command may legitimately be named by another —
-	// `mf list --tags` is suggested from warnAmbiguousTag — so membership is
+	// `mfc list --tags` is suggested from warnAmbiguousTag — so membership is
 	// checked against the whole tree rather than per command.
 	flagRef := regexp.MustCompile(`--[a-zA-Z][a-zA-Z0-9-]*`)
 	fset := token.NewFileSet()

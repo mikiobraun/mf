@@ -16,7 +16,7 @@ func newAddCmd() *cobra.Command {
 		min: 2, max: 3,
 		args: [][2]string{
 			{"<name>", "alias to create, used to address the model later"},
-			{"<endpoint>", "endpoint the model lives on, from `mf endpoint list`"},
+			{"<endpoint>", "endpoint the model lives on, from `mfc endpoint list`"},
 			{"[<model>]", "provider model ID; omit it to pick from the endpoint's\nown list"},
 		},
 		example: "add fast bifrost gemini/gemini-2.5-flash --tags coding,cheap",
@@ -40,7 +40,7 @@ func newAddCmd() *cobra.Command {
 				return err
 			}
 			if _, exists := s.Model(name); exists {
-				return fmt.Errorf("model %q already exists; use `mf set %s ...` to change it", name, name)
+				return fmt.Errorf("model %q already exists; use `mfc set %s ...` to change it", name, name)
 			}
 
 			// Settle everything local before asking the endpoint for a list,
@@ -105,7 +105,7 @@ func newRemoveCmd() *cobra.Command {
 	}
 }
 
-// setFields are the fields `mf set` accepts, in help order.
+// setFields are the fields `mfc set` accepts, in help order.
 var setFields = []string{"endpoint", "model", "tags", "key", "context", "output", "vision"}
 
 func newSetCmd() *cobra.Command {
@@ -155,7 +155,7 @@ func newSetCmd() *cobra.Command {
 					return err
 				}
 			default:
-				return fmt.Errorf("a value is required: mf set %s %s <value>", name, field)
+				return fmt.Errorf("a value is required: mfc set %s %s <value>", name, field)
 			}
 
 			switch field {
