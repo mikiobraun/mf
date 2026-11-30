@@ -11,7 +11,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// execve replaces the mf process with the command. It is a package variable
+// execve replaces the mfc process with the command. It is a package variable
 // so tests can capture what would have run instead of being replaced.
 var execve = syscall.Exec
 
@@ -29,7 +29,7 @@ func newExecCmd() *cobra.Command {
 		Use:   "exec <name> -- <cmd> [<args>...]",
 		Short: "Run a command with a model's settings in its environment",
 		Long: "Run a command with a model's endpoint URL, model ID and key in its\n" +
-			"environment, replacing the mf process:\n\n" +
+			"environment, replacing the mfc process:\n\n" +
 			"  OPENAI_BASE_URL   the endpoint URL\n" +
 			"  OPENAI_MODEL      the model ID\n" +
 			"  OPENAI_API_KEY    the key; removed from the environment when none is\n" +

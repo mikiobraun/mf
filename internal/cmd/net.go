@@ -30,7 +30,7 @@ func newModelsCmd() *cobra.Command {
 		Short: "List model IDs an endpoint reports",
 		Args: argHelp{
 			min: 1, max: 1,
-			args:    [][2]string{{"<endpoint-name>", "an endpoint from `mf endpoint list`"}},
+			args:    [][2]string{{"<endpoint-name>", "an endpoint from `mfc endpoint list`"}},
 			example: "models bifrost",
 		}.validator(),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -65,7 +65,7 @@ func newSyncCmd() *cobra.Command {
 			"hand-written alias. Models that have disappeared are not deleted.",
 		Args: argHelp{
 			min: 1, max: 1,
-			args:    [][2]string{{"<endpoint-name>", "an endpoint from `mf endpoint list`"}},
+			args:    [][2]string{{"<endpoint-name>", "an endpoint from `mfc endpoint list`"}},
 			example: "sync bifrost --tags hosted",
 		}.validator(),
 		RunE: func(cmd *cobra.Command, args []string) error {

@@ -1,4 +1,4 @@
-// Package cmd implements the mf command line.
+// Package cmd implements the mfc command line.
 package cmd
 
 import (
@@ -16,12 +16,12 @@ import (
 // configDir is set by the --config flag; empty means use the default.
 var configDir string
 
-// NewRootCmd builds the mf command tree.
+// NewRootCmd builds the mfc command tree.
 func NewRootCmd() *cobra.Command {
 	root := &cobra.Command{
-		Use:   "mf",
+		Use:   "mfc",
 		Short: "Manage, configure, and test LLM model configurations",
-		Long: "mf manages a local, file-based registry of LLM model configurations so\n" +
+		Long: "mfc manages a local, file-based registry of LLM model configurations so\n" +
 			"that tools can read a single source of truth.\n\n" +
 			"Models are addressed by alias (fast), by endpoint and model ID\n" +
 			"(anthropic/claude-opus-4-6), or by tag (@coding).",
@@ -99,7 +99,7 @@ func warnAmbiguousTag(addr string, others []string) {
 		return
 	}
 	tag := strings.TrimPrefix(addr, "@")
-	fmt.Fprintf(os.Stderr, "note: %s also matches %s; use `mf list --tags %s` to see all\n",
+	fmt.Fprintf(os.Stderr, "note: %s also matches %s; use `mfc list --tags %s` to see all\n",
 		addr, strings.Join(others, ", "), tag)
 }
 

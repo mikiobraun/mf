@@ -56,7 +56,7 @@ func newTagSwapCmd() *cobra.Command {
 				for _, h := range holders {
 					names = append(names, h.Name)
 				}
-				return fmt.Errorf("tag %s is on %s; swap moves a tag from one entry, so remove it from all but one first (mf tag remove)",
+				return fmt.Errorf("tag %s is on %s; swap moves a tag from one entry, so remove it from all but one first (mfc tag remove)",
 					tag, strings.Join(names, ", "))
 			case len(holders) == 0:
 				fmt.Fprintf(cmd.ErrOrStderr(), "warning: no entry has tag %s; adding it to %s\n", tag, name)

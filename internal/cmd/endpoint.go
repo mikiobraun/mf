@@ -22,7 +22,7 @@ func newEndpointAddCmd() *cobra.Command {
 	help := argHelp{
 		min: 2, max: 2,
 		args: [][2]string{
-			{"<name>", "name for the endpoint, used by endpoint/model addressing and `mf add`"},
+			{"<name>", "name for the endpoint, used by endpoint/model addressing and `mfc add`"},
 			{"<url>", "the API base URL, including any version prefix the\nprovider uses (usually .../v1)"},
 		},
 		example: "endpoint add bifrost https://gw.example.com/v1",
@@ -47,7 +47,7 @@ func newEndpointAddCmd() *cobra.Command {
 				return err
 			}
 			if _, exists := s.Endpoint(name); exists {
-				return fmt.Errorf("endpoint %q already exists; use `mf endpoint remove %s` first", name, name)
+				return fmt.Errorf("endpoint %q already exists; use `mfc endpoint remove %s` first", name, name)
 			}
 
 			ep := registry.Endpoint{Name: name, URL: url}
@@ -166,7 +166,7 @@ func newEndpointListCmd() *cobra.Command {
 				return err
 			}
 			if len(s.Config.Endpoints) == 0 {
-				fmt.Fprintln(cmd.ErrOrStderr(), "no endpoints configured; add one with `mf endpoint add <name> <url>`")
+				fmt.Fprintln(cmd.ErrOrStderr(), "no endpoints configured; add one with `mfc endpoint add <name> <url>`")
 			}
 			return nil
 		},

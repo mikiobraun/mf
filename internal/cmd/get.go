@@ -11,7 +11,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// getFields are the fields `mf get` can print, in help order.
+// getFields are the fields `mfc get` can print, in help order.
 var getFields = []string{"endpoint", "url", "api", "key", "model", "tags", "context", "output", "vision"}
 
 func newGetCmd() *cobra.Command {
@@ -77,7 +77,7 @@ func newGetCmd() *cobra.Command {
 					return err
 				}
 				if !ok {
-					return fmt.Errorf("no key configured for %s (set one with `mf set %s key <value>` or $%s)",
+					return fmt.Errorf("no key configured for %s (set one with `mfc set %s key <value>` or $%s)",
 						addr, ref.Name, registry.KeyEnvVar(ref.Endpoint.Name))
 				}
 				fmt.Fprintln(cmd.OutOrStdout(), key)
@@ -91,7 +91,7 @@ func newGetCmd() *cobra.Command {
 	return c
 }
 
-// entryJSON is the shape `mf get --json` and `mf list --json` print. Scripts
+// entryJSON is the shape `mfc get --json` and `mfc list --json` print. Scripts
 // depend on it, so fields are added rather than renamed or removed. The key
 // itself is never included.
 type entryJSON struct {

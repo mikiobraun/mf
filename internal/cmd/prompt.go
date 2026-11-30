@@ -12,7 +12,7 @@ import (
 
 // promptSecret reads a secret from the terminal without echoing it. When
 // stdin is not a terminal (a pipe, or CI) it reads one line instead, so
-// `echo $KEY | mf endpoint add ...` works.
+// `echo $KEY | mfc endpoint add ...` works.
 func promptSecret(cmd *cobra.Command, prompt string) (string, error) {
 	if term.IsTerminal(int(os.Stdin.Fd())) {
 		fmt.Fprint(cmd.ErrOrStderr(), prompt)

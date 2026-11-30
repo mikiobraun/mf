@@ -25,7 +25,7 @@ func newRunOpencodeCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "opencode <model> [<more>...] [-- <args>...]",
 		Short: "Run opencode with models from the registry",
-		Long: "Run opencode with the named models, replacing the mf process.\n\n" +
+		Long: "Run opencode with the named models, replacing the mfc process.\n\n" +
 			"The configuration is passed in OPENCODE_CONFIG_CONTENT, which opencode\n" +
 			"merges over its own config files, so nothing is written to disk. Each\n" +
 			"endpoint becomes an opencode provider, and its key is passed in\n" +
@@ -142,9 +142,9 @@ func opencodeConfig(ctx context.Context, s *registry.Store, refs []*registry.Ref
 			case ref.Context > 0 && ref.Output > 0:
 				model["limit"] = map[string]any{"context": ref.Context, "output": ref.Output}
 			case ref.Context > 0:
-				return nil, nil, fmt.Errorf("%s has a context limit but no output limit, and opencode needs both; set it with `mf set %s output <tokens>`", ref.Name, ref.Name)
+				return nil, nil, fmt.Errorf("%s has a context limit but no output limit, and opencode needs both; set it with `mfc set %s output <tokens>`", ref.Name, ref.Name)
 			case ref.Output > 0:
-				return nil, nil, fmt.Errorf("%s has an output limit but no context limit, and opencode needs both; set it with `mf set %s context <tokens>`", ref.Name, ref.Name)
+				return nil, nil, fmt.Errorf("%s has an output limit but no context limit, and opencode needs both; set it with `mfc set %s context <tokens>`", ref.Name, ref.Name)
 			}
 			models[ref.ModelID] = model
 		}
